@@ -12,6 +12,18 @@ Aplicación Android para **La Casa JoJo SpA**, un negocio de comida casera en Ch
 
 ---
 
+## Integrantes
+
+| Nombre | Correo | Usuario GitHub |
+|---|---|---|
+| Thomas Martinez | th.martinezb@duocuc.cl | [@thomyconhachedev](https://github.com/thomyconhachedev) |
+| Angelo Rivera | angeloriveradev@gmail.com | [@angeloriveradev](https://github.com/angeloriveradev) |
+| Mauricio Valdivia | mau.valdiviam@duocuc.cl | [@mauvaldiviam-droid](https://github.com/mauvaldiviam-droid) |
+
+> Repositorios del proyecto: **app** → [`thomyconhachedev/CasaJoJoApp`](https://github.com/thomyconhachedev/CasaJoJoApp) · **backend** → [`thomyconhachedev/CasaJoJoBackEnd`](https://github.com/thomyconhachedev/CasaJoJoBackEnd)
+
+---
+
 ## Tecnologías y Herramientas
 
 | Categoría | Tecnología | Versión |
@@ -32,7 +44,7 @@ Aplicación Android para **La Casa JoJo SpA**, un negocio de comida casera en Ch
 - **SDK:** `minSdk` 28 (Android 9) · `targetSdk`/`compileSdk` 37
 - **Módulo único:** `:app` (single-module)
 - **Release:** R8 activo (podado y ofuscado)
-- **Testing:** JUnit 4, Espresso y Compose UI Test (solo plantillas por ahora; suite pendiente)
+- **Testing:** JUnit 4, Espresso y Compose UI Test · **35 pruebas unitarias en verde** (`./gradlew testDebugUnitTest`)
 
 ---
 
@@ -101,12 +113,39 @@ CasaJoJoApp/
 
 ---
 
+## Endpoints utilizados
+
+**Backend propio (Spring Boot)** — host `http://52.45.64.249:8080/`, prefijo `/api/v1`, JSON `camelCase`.
+Cliente HTTP: **Retrofit 2.11 + Converter Gson** (`data/remote/ApiService.kt`).
+
+| Método | Ruta | Uso en la app | Auth |
+|---|---|---|---|
+| `GET` | `/menu` | Menú del día (paso 1/5 y refresh) | pública |
+| `POST` | `/menu/sincronizar` | Botón "Refrescar menú" (Google Sheet → BD) | pública |
+| `POST` | `/pedidos` | Crear pedido desde el carrito | pública |
+| `GET` | `/pedidos` | Cola completa (panel admin) | `ADMIN` |
+| `GET` | `/pedidos/mios` | "Mis pedidos" de la cuenta | token |
+| `GET` | `/pedidos/seguimiento/{codigo}` | Búsqueda pública por código (`CJ-XXXX`) | pública |
+| `GET` | `/pedidos/{id}` | Búsqueda por número (admin) | `ADMIN` |
+| `PATCH` | `/pedidos/{id}/estado` | Avanzar máquina de estados | `ADMIN` |
+| `POST` | `/auth/login` | Login JWT | pública |
+| `POST` | `/auth/registro` | Registro de cuenta | pública |
+| `GET` | `/auth/me` | Perfil de la sesión activa | token |
+
+**Fuente de datos del menú:** el backend descarga el CSV de un **Google Sheet** publicado
+(`menu.sheet.csv-url` en `application.properties`) con OpenCSV y lo hace upsert en MySQL.
+La app solo dispara ese proceso con `POST /menu/sincronizar`.
+
+> Contrato completo request/response: [`API.md`](API.md) · Máquina de estados: `RECIBIDO → EN_PREPARACION → LISTO_PARA_RETIRO → ENTREGADO` (y `CANCELADO`).
+
+---
+
 ## Cómo ejecutar
 
 ```bash
 ./gradlew compileDebugKotlin      # chequeo rápido
 ./gradlew assembleDebug           # APK debug
-./gradlew assembleRelease         # APK release (R8; sin firmar)
+./gradlew assembleRelease         # APK release (R8 + firma de release)
 ./gradlew testDebugUnitTest       # tests unitarios
 ./gradlew lintDebug               # análisis estático
 ```
@@ -189,6 +228,26 @@ La app integra tres recursos nativos, con su permiso y configuración correspond
 ```
 https://github.com/thomyconhachedev/CasaJoJoApp.git
 ```
+
+---
+
+## Evidencias de build
+
+| Evidencia | Archivo |
+|---|---|
+| APK firmado (`app-release.apk`) | ![APK firmado](docs/capturas/apk-firmado.png) |
+| Keystore del proyecto (`.jks`) | ![Keystore .jks](docs/capturas/keystore.jks.png) |
+
+Verificación de la firma desde terminal:
+
+```powershell
+keytool -printcert -jarfile app\build\outputs\apk\release\app-release.apk
+```
+
+> El archivo `.jks` **no se versiona** (está en `.gitignore` por seguridad); esta sección
+> muestra la captura de su existencia. El APK firmado sí se adjunta como evidencia.
+
+---
 
 ## Licencia
 
