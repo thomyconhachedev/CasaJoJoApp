@@ -5,6 +5,15 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        create("releaseConfig") {
+            storeFile =
+                file("C:\\Users\\thomy\\OneDrive\\Desktop\\asd\\CasaJoJoApp\\app\\keystore_casajojo")
+            storePassword = "Duoc12345678"
+            keyAlias = "CasaJoJo1"
+            keyPassword = "Duoc12345678"
+        }
+    }
     namespace = "com.example.casajojoapp"
     compileSdk {
         version = release(37)
